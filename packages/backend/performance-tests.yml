@@ -1,0 +1,66 @@
+config:
+  target: 'http://localhost:3001'
+  phases:
+    - duration: 60
+      arrivalRate: 10
+      name: "Warm up"
+    - duration: 120
+      arrivalRate: 50
+      name: "Load test"
+    - duration: 60
+      arrivalRate: 100
+      name: "Stress test"
+  processor: "./performance-processor.js"
+
+scenarios:
+  - name: "Health Check"
+    weight: 10
+    flow:
+      - get:
+          url: "/health"
+          expect:
+            - statusCode: 200
+
+  - name: "Weather API"
+    weight: 30
+    flow:
+      - get:
+          url: "/api/weather/cities"
+          expect:
+            - statusCode: 200
+      - get:
+          url: "/api/weather/current/{{ $randomString() }}"
+          expect:
+            - statusCode: [200, 404]
+
+  - name: "Music API"
+    weight: 30
+    flow:
+      - get:
+          url: "/api/music/trends"
+          expect:
+            - statusCode: 200
+      - get:
+          url: "/api/music/mood-analysis"
+          expect:
+            - statusCode: 200
+
+  - name: "Correlation API"
+    weight: 20
+    flow:
+      - get:
+          url: "/api/correlations/current"
+          expect:
+            - statusCode: 200
+      - get:
+          url: "/api/correlations/historical?days=7"
+          expect:
+            - statusCode: 200
+
+  - name: "Insights API"
+    weight: 10
+    flow:
+      - get:
+          url: "/api/insights/recommendations"
+          expect:
+            - statusCode: 200

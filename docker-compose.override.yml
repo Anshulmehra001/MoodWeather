@@ -1,0 +1,30 @@
+# Development override for docker-compose
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: packages/backend/Dockerfile
+      target: base
+    volumes:
+      - ./packages/backend/src:/app/src
+      - ./packages/shared/src:/app/shared/src
+    environment:
+      - NODE_ENV=development
+    command: npm run dev:backend
+
+  frontend:
+    build:
+      context: .
+      dockerfile: packages/frontend/Dockerfile
+      target: base
+    volumes:
+      - ./packages/frontend/src:/app/src
+      - ./packages/shared/src:/app/shared/src
+    ports:
+      - "5173:5173"
+    environment:
+      - NODE_ENV=development
+      - VITE_API_URL=http://localhost:3001
+    command: npm run dev:frontend
